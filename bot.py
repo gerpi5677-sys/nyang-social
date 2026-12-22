@@ -324,7 +324,7 @@ def check():
     """토큰 확인만(글 안 올림): 계정 이름만 출력."""
     try:
         uid = ig_uid()
-        log('인스타 연결 OK:', ig('GET', uid, fields='username').get('username'))
+        log('인스타 연결 OK:', ig('GET', uid, fields='username,website').get('username'), ig('GET', uid, fields='website').get('website'))
     except Exception as e:
         log('인스타 연결 실패:', e)
     try:
