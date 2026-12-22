@@ -1,0 +1,80 @@
+{
+ "reels": {},
+ "all_media": true,
+ "default": {
+  "url": "https://www.youtube.com/shorts/5aB0zSOxIRA",
+  "title": "유튜브에서 보기",
+  "text": "팔로우 고마워요! 아이와 함께 냥이 극장 영상을 봐요."
+ },
+ "first_text": "댓글 고마워요! 냥이 극장을 팔로우하고 아래 [팔로우했어요] 버튼을 눌러 주시면 본편 링크를 보내 드려요. (자동 답장이에요)",
+ "not_follow_text": "아직 팔로우가 보이지 않아요. 팔로우한 뒤 다시 눌러 주세요.",
+ "dm_keywords": [
+  "영상",
+  "본편"
+ ],
+ "public_reply": "댓글 고마워요! 📺 DM으로 본편 링크를 보내 드렸어요. 확인해 주세요 ❤️",
+ "first_text_plain": "댓글 고마워요! 냥이 극장을 팔로우하고 이 DM에 '본편'이라고 보내 주시면 본편 링크를 보내 드려요. (자동 답장이에요)",
+ "ask_dm_text": "확인을 위해 이 대화창에 '영상'이라고 보내 주세요!",
+ "threads_reply": "답글 고마워요! 😊 냥이 극장의 전래 동화 영상은 유튜브에서 볼 수 있어요 👉 https://www.youtube.com/@nyang_theater",
+ "works": {
+  "heungbu": {
+   "name": "'흥부와 놀부'",
+   "url": "https://www.youtube.com/watch?v=s10M8oDHTvY",
+   "title": "흥부와 놀부 본편 보기",
+   "text": "팔로우 고마워요! 아이와 함께 '흥부와 놀부' 본편을 봐요.",
+   "from": "2026-12-14T10:00:00+09:00"
+  },
+  "kongjwi": {
+   "name": "'콩쥐와 팥쥐'",
+   "url": "https://www.youtube.com/watch?v=C9Q7uJZuzMU",
+   "title": "콩쥐와 팥쥐 본편 보기",
+   "text": "팔로우 고마워요! 아이와 함께 '콩쥐와 팥쥐' 본편을 봐요.",
+   "from": "2026-12-16T10:00:00+09:00"
+  },
+  "en1": {
+   "name": "'흥부와 놀부'",
+   "url": "https://www.youtube.com/watch?v=s10M8oDHTvY",
+   "title": "흥부와 놀부 본편 보기",
+   "text": "팔로우 고마워요! 아이와 함께 '흥부와 놀부' 본편을 봐요.",
+   "from": "2026-12-14T10:00:00+09:00"
+  },
+  "en2": {
+   "name": "'콩쥐와 팥쥐'",
+   "url": "https://www.youtube.com/watch?v=C9Q7uJZuzMU",
+   "title": "콩쥐와 팥쥐 본편 보기",
+   "text": "팔로우 고마워요! 아이와 함께 '콩쥐와 팥쥐' 본편을 봐요.",
+   "from": "2026-12-16T10:00:00+09:00"
+  },
+  "shoemaker": {
+   "name": "'구두장이와 요정'",
+   "url": "https://www.youtube.com/watch?v=6LLRfEGc-2E",
+   "title": "구두장이와 요정 본편 보기",
+   "text": "아이와 함께 '구두장이와 요정' 본편을 봐요.",
+   "from": "2026-12-18T18:00:00+09:00"
+  },
+  "carol": {
+   "name": "크리스마스 캐럴",
+   "url": "https://www.youtube.com/watch?v=gcOT9G7c2Sw",
+   "title": "크리스마스 캐럴 본편 보기",
+   "text": "아이와 함께 '크리스마스 캐럴' 본편을 봐요.",
+   "from": "2026-12-21T10:00:00+09:00"
+  },
+  "tiger": {
+   "name": "호랑이와 곶감",
+   "url": "https://www.youtube.com/watch?v=JYHzRn49wVQ",
+   "title": "호랑이와 곶감 본편 보기",
+   "text": "아이와 함께 '호랑이와 곶감' 본편을 봐요.",
+   "from": "2026-12-28T10:00:00+09:00"
+  },
+  "nutcracker": {
+   "name": "호두까기 인형",
+   "url": "https://www.youtube.com/watch?v=UgDIbyN63nE",
+   "title": "호두까기 인형 본편 보기",
+   "text": "아이와 함께 '호두까기 인형' 본편을 봐요.",
+   "from": "2026-12-24T10:00:00+09:00"
+  }
+ },
+ "threads_reply_work": "답글 고마워요! 😊 {name} 이야기 전체는 유튜브 본편에서 볼 수 있어요 👉 {url}",
+ "dm_direct": true,
+ "direct_text": "댓글 고마워요! 🐱 아이와 함께 본편을 봐요 👇\n팔로우해 주시면 새 이야기도 놓치지 않아요. (자동 답장이에요)"
+}

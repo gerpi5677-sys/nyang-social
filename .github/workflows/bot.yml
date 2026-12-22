@@ -1,0 +1,36 @@
+name: bot
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: 'run | check | bootstrap'
+        default: run
+permissions:
+  contents: write
+concurrency:
+  group: bot
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: bot
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          TH_TOKEN: ${{ secrets.TH_TOKEN }}
+          PAGES_BASE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          POLL_OFF: ${{ vars.POLL_OFF }}
+        run: python bot.py ${{ inputs.cmd || 'run' }}
+      - name: save state
+        run: |
+          git config user.name nyang-bot
+          git config user.email nyang-bot@users.noreply.github.com
+          git add state
+          git diff --cached --quiet || (git commit -q -m "state $(date -u +%m%d-%H%M)" && git pull -q --rebase && git push -q)
