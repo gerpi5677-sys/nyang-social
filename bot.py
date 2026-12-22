@@ -340,5 +340,11 @@ if __name__ == '__main__':
     elif cmd == 'bootstrap':   # 옮기기 전에 이미 답한 댓글을 다시 답하지 않게 '본 것'으로만 표시
         run_polls(quiet=True)
     else:
+        if not (os.environ.get('IG_TOKEN') and os.environ.get('TH_TOKEN')):
+            log('토큰(IG_TOKEN, TH_TOKEN)이 아직 없어서 쉼'); sys.exit(0)
+        first = '_boot' not in load('state/seen.json', {})
         run_queue()
-        run_polls(quiet=os.environ.get('POLL_OFF') == '1')
+        # 처음 한 번은 옮기기 전 댓글을 '본 것'으로만 표시(이미 답한 댓글에 또 답하지 않게)
+        run_polls(quiet=first or os.environ.get('POLL_OFF') == '1')
+        if first:
+            s = load('state/seen.json', {}); s['_boot'] = '9999-12-31'; save('state/seen.json', s)
