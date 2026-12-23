@@ -167,13 +167,34 @@ def publish_th(b):
     return pid
 
 
+def sync(msg=None):
+    """Actions에서만: 게시 직전에 최신 기록을 받고, 게시 직후 바로 기록을 올림(같은 글이 두 번 나가지 않게, 12-23 중복 사고)."""
+    if not os.environ.get('GITHUB_ACTIONS'):
+        return
+    import subprocess
+    run = lambda *a: subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True)
+    if msg:
+        run('add', 'state')
+        run('commit', '-q', '-m', msg)
+    for _ in range(3):
+        r = run('pull', '-q', '--rebase', '-X', 'theirs')
+        if r.returncode:
+            run('rebase', '--abort')
+        if not msg or run('push', '-q').returncode == 0:
+            return
+    log('기록 올리기 실패(다음 실행에서 다시)')
+
+
 def run_queue():
     queue = load('queue.json', [])
-    done = load('state/done.json', {})
-    pmap = load('state/map.json', {})
     for item in sorted(queue, key=lambda x: x['at']):
         key = item['key']
-        if key in done or item.get('paused'):
+        if item.get('paused'):
+            continue
+        sync()
+        done = load('state/done.json', {})
+        pmap = load('state/map.json', {})
+        if key in done:
             continue
         at = datetime.fromisoformat(item['at'])
         if at > now():
@@ -181,20 +202,27 @@ def run_queue():
         if now() - at > LATE_LIMIT:
             done[key] = {'late': True, 'checked': now().isoformat()}
             log('늦어서 건너뜀:', key, item['at'])
+            save('state/done.json', done)
+            sync(f'late {key}')
             continue
+        done[key] = {'posting': now().isoformat()}  # 먼저 '올리는 중'을 올려 다른 실행이 같은 글을 못 잡게
+        save('state/done.json', done)
+        sync(f'posting {key}')
         try:
             pid = publish_ig(item['body']) if item['to'] == 'ig' else publish_th(item['body'])
         except Exception as e:  # 실패는 다음 회차에 다시 시도(늦음 한도까지)
             log('게시 실패:', key, e)
+            done = load('state/done.json', {}); done.pop(key, None)
+            save('state/done.json', done); sync(f'fail {key}')
             continue
+        done = load('state/done.json', {}); pmap = load('state/map.json', {})
         done[key] = {'id': pid, 'at': now().isoformat()}
         if pid:
             pmap[pid] = key
         log('게시 완료:', key, pid)
         save('state/done.json', done)
         save('state/map.json', pmap)
-    save('state/done.json', done)
-    save('state/map.json', pmap)
+        sync(f'posted {key}')
 
 
 # ---------- 댓글 자동 답 ----------
