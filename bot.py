@@ -363,7 +363,19 @@ def check():
 
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'run'
-    if cmd == 'check':
+    if cmd == 'delete':   # python bot.py delete <인스타id|-> <스레드id|-> : 중복 글 지우기(대장 요청 때만)
+        ig_id, th_id = sys.argv[2], sys.argv[3]
+        if ig_id != '-':
+            try:
+                log('인스타 삭제:', ig('DELETE', ig_id))
+            except Exception as e:
+                log('인스타 삭제 실패:', e)
+        if th_id != '-':
+            try:
+                log('스레드 삭제:', th('DELETE', th_id))
+            except Exception as e:
+                log('스레드 삭제 실패:', e)
+    elif cmd == 'check':
         check()
     elif cmd == 'bootstrap':   # 옮기기 전에 이미 답한 댓글을 다시 답하지 않게 '본 것'으로만 표시
         run_polls(quiet=True)
