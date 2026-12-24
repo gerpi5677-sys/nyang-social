@@ -1,20 +1,35 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>냥이 극장 최신 본편</title>
-<p id="m">냥이 극장 최신 본편으로 가는 중이에요… <a id="a" href="https://www.youtube.com/@nyang_theater">바로 가기</a></p>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>냥이 극장 이야기 고르기</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#fff8ef;color:#2b2233}
+header{padding:22px 18px 8px;text-align:center}h1{font-size:22px;margin:0 0 6px}p.s{margin:0;color:#6b5d73;font-size:14px}
+main{max-width:520px;margin:0 auto;padding:10px 14px 30px;display:flex;flex-direction:column;gap:12px}
+a.b,div.b{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px;text-decoration:none;color:inherit;box-shadow:0 2px 8px rgba(60,30,80,.1)}
+a.b:active{transform:scale(.98)}
+.b img{width:120px;height:68px;object-fit:cover;border-radius:10px;flex:none;background:#eee}
+.b .t{font-size:18px;font-weight:700}.b .u{font-size:13px;color:#7a6a84;margin-top:3px}
+div.b{opacity:.55}div.b .ph{width:120px;height:68px;border-radius:10px;background:#e9dff0;display:flex;align-items:center;justify-content:center;font-size:26px}
+footer{text-align:center;padding:0 0 24px}footer a{color:#6b4c8a;font-size:14px}
+</style>
+<header><h1>🐱 냥이 극장</h1><p class="s">보고 싶은 이야기를 눌러 주세요</p></header>
+<main id="l"><p class="s">불러오는 중…</p></main>
+<footer><a href="https://www.youtube.com/@nyang_theater">냥이 극장 유튜브 채널</a></footer>
 <script>
-// 본편 목록(config.json)에서 공개 시각이 지난 가장 최근 본편으로 보냄. 못 읽으면 채널로.
-var CH = 'https://www.youtube.com/@nyang_theater';
-var parts = location.hostname.split('.')[0], repo = location.pathname.split('/')[1];
-fetch('https://raw.githubusercontent.com/' + parts + '/' + repo + '/main/config.json', {cache: 'no-store'})
-  .then(function (r) { return r.json(); })
-  .then(function (c) {
-    var best = null, now = Date.now();
-    Object.values(c.works || {}).forEach(function (w) {
-      if (!w.url || !w.from || w.latest === false) return;
-      var t = Date.parse(w.from);
-      if (t <= now && (!best || t > Date.parse(best.from))) best = w;
-    });
-    location.replace(best ? best.url : CH);
-  })
-  .catch(function () { location.replace(CH); });
-</script>
+var host = location.hostname.split('.')[0], repo = location.pathname.split('/')[1];
+function yid(u){var m=/[?&]v=([\w-]{11})/.exec(u)||/shorts\/([\w-]{11})/.exec(u);return m?m[1]:''}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+fetch('https://raw.githubusercontent.com/'+host+'/'+repo+'/main/config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){
+  var L=document.getElementById('l');L.textContent='';var now=Date.now();
+  (c.page||[]).forEach(function(p){
+    var w=p.w?Object.assign({},c.works[p.w]||{}):p; var name=(w.name||'').replace(/'/g,'');
+    var t=Date.parse(w.from||''); var ok=w.url&&(!t||t<=now);
+    var b=el(ok?'a':'div','b');
+    if(ok){b.href=w.url;var im=el('img');im.alt='';im.loading='lazy';im.src='https://i.ytimg.com/vi/'+yid(w.url)+'/hqdefault.jpg';b.appendChild(im)}
+    else{b.appendChild(el('div','ph','🎁'))}
+    var d=el('div');d.appendChild(el('div','t',name));
+    var dt=t?new Date(t):null;
+    d.appendChild(el('div','u',ok?'전체 이야기 보기 ▶':(dt?(dt.getMonth()+1)+'월 '+dt.getDate()+'일 공개 예정':'공개 예정')));
+    b.appendChild(d);L.appendChild(b);
+  });
+}).catch(function(){location.replace('https://www.youtube.com/@nyang_theater')});
+</script></html>
