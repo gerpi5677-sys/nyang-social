@@ -538,5 +538,26 @@
    "first_reply": "📺 '호랑이와 곶감' 본편 바로 보기 👉 https://www.youtube.com/watch?v=JYHzRn49wVQ",
    "first_reply_topic": "전래동화"
   }
+ },
+ {
+  "key": "exp_1231_shoemaker_ig",
+  "at": "2026-12-31T19:00:00+09:00",
+  "to": "ig",
+  "body": {
+   "caption": "고마운 친구에게 뭘 해 줄 수 있을까?\n냥이 극장 '구두장이와 요정'의 한 장면이에요.\n👉 전체 이야기는 프로필 링크에서 '구두장이와 요정'을 눌러 보세요.\n한 해를 마무리하며, 아이와 고마운 사람에게 '고마워' 한마디 전해 보세요.\n#구두장이와요정 #세계명작동화 #잠자리동화 #유아동화 #냥이극장",
+   "video": "exp/1231_shoemaker.mp4",
+   "cover": "exp/1231_shoemaker.jpg",
+   "first_comment": "📺 구두장이와 요정 전체 이야기는 프로필 링크에서 볼 수 있어요. 아이와 함께 보세요 🐱"
+  }
+ },
+ {
+  "key": "exp_1231_shoemaker_th",
+  "at": "2026-12-31T19:00:00+09:00",
+  "to": "th",
+  "body": {
+   "text": "고마운 친구에게 뭘 해 줄 수 있을까?\n냥이 극장 '구두장이와 요정'의 한 장면이에요.\n👉 전체 이야기: https://www.youtube.com/watch?v=6LLRfEGc-2E\n한 해를 마무리하며, 아이와 고마운 사람에게 '고마워' 한마디 전해 보세요.",
+   "video": "exp/1231_shoemaker.mp4",
+   "topic_tag": "구두장이와요정"
+  }
  }
 ]
