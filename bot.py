@@ -113,7 +113,14 @@ def wait(fn, ok, bad, tries=50, gap=6):
 
 def publish_ig(b):
     uid = ig_uid()
-    if b.get('image'):
+    if b.get('images'):   # 여러 장 넘기는 게시물(캐러셀, 2~10장)
+        kids = []
+        for u in b['images'][:10]:
+            k = ig('POST', f'{uid}/media', image_url=media_url(u), is_carousel_item='true')['id']
+            wait(lambda: ig('GET', k, fields='status_code'), 'FINISHED', ('ERROR', 'EXPIRED'), tries=20, gap=3)
+            kids.append(k)
+        q = {'media_type': 'CAROUSEL', 'children': ','.join(kids), 'caption': b.get('caption', '')}
+    elif b.get('image'):
         q = {'image_url': media_url(b['image']), 'caption': b.get('caption', '')}
     else:
         q = {'media_type': 'REELS', 'video_url': media_url(b['video']), 'caption': b.get('caption', ''), 'share_to_feed': 'true'}
