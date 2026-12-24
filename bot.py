@@ -374,7 +374,7 @@ def insights():
     nxt = (r.get('paging') or {}).get('next')
     if nxt:
         items += http('GET', nxt).get('data', [])
-    mets = ['views', 'reach', 'saved', 'shares', 'comments', 'likes', 'total_interactions', 'ig_reels_avg_watch_time', 'ig_reels_video_view_total_time', 'follows', 'profile_visits']
+    mets = ['views', 'reach', 'saved', 'shares', 'comments', 'likes', 'total_interactions', 'ig_reels_avg_watch_time', 'ig_reels_video_view_total_time', 'follows', 'profile_visits', 'reels_skip_rate']
     for m in items:
         row = {k: m.get(k) for k in ('id', 'media_type', 'media_product_type', 'timestamp', 'permalink', 'comments_count', 'like_count')}
         row['cap'] = (m.get('caption') or '').split('\n')[0][:60]
