@@ -643,5 +643,20 @@
    "video": "exp/1231_shoemaker.mp4",
    "topic_tag": "구두장이와요정"
   }
+ },
+ {
+  "key": "carousel_shoemaker_q_ig",
+  "at": "2027-01-01T12:00:00+09:00",
+  "to": "ig",
+  "body": {
+   "images": [
+    "carousel/shoemaker_q/01.jpg",
+    "carousel/shoemaker_q/02.jpg",
+    "carousel/shoemaker_q/03.jpg",
+    "carousel/shoemaker_q/04.jpg",
+    "carousel/shoemaker_q/05.jpg"
+   ],
+   "caption": "오늘 밤 아이에게 물어볼 질문 3가지 🌙 구두장이와 요정 편\n정답은 없어요. 아이의 대답을 그대로 들어 주세요.\n전체 이야기는 프로필 링크의 유튜브 '냥이 극장'에서\n#구두장이와요정 #세계명작동화 #잠자리동화 #유아동화 #냥이극장"
+  }
  }
 ]
