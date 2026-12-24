@@ -32,6 +32,14 @@ jobs:
           PAGES_BASE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
           POLL_OFF: ${{ vars.POLL_OFF }}
         run: python bot.py ${{ inputs.cmd || 'run' }}
+      - name: seal insights
+        if: ${{ inputs.cmd == 'insights' }}
+        run: |
+          k=$(openssl rand -hex 32)
+          gzip -c /tmp/ins.json | openssl enc -aes-256-cbc -pbkdf2 -pass pass:$k | base64 -w0 > /tmp/d.b64
+          printf %s "$k" | openssl pkeyutl -encrypt -pubin -inkey insights_pub.pem | base64 -w0 > /tmp/k.b64
+          echo "KEY_B64=$(cat /tmp/k.b64)"
+          echo "DATA_B64=$(cat /tmp/d.b64)"
       - name: save state
         run: |
           git add state

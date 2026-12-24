@@ -361,6 +361,51 @@ def check():
         log('스레드 연결 실패:', e)
 
 
+def insights():
+    """대장 확인용 숫자 모으기(글 안 올림): /tmp/ins.json 에 저장, 워크플로가 암호화해 출력."""
+    import time
+    out = {'at': now().isoformat(), 'media': [], 'account': {}, 'err': []}
+    uid = ig_uid()
+    me = ig('GET', uid, fields='username,followers_count,media_count,website')
+    out['me'] = me
+    url_next, items = None, []
+    r = ig('GET', f'{uid}/media', fields='id,caption,media_type,media_product_type,timestamp,permalink,comments_count,like_count', limit=50)
+    items += r.get('data', [])
+    nxt = (r.get('paging') or {}).get('next')
+    if nxt:
+        items += http('GET', nxt).get('data', [])
+    mets = ['views', 'reach', 'saved', 'shares', 'comments', 'likes', 'total_interactions', 'ig_reels_avg_watch_time', 'ig_reels_video_view_total_time', 'follows', 'profile_visits']
+    for m in items:
+        row = {k: m.get(k) for k in ('id', 'media_type', 'media_product_type', 'timestamp', 'permalink', 'comments_count', 'like_count')}
+        row['cap'] = (m.get('caption') or '').split('\n')[0][:60]
+        row['ins'] = {}
+        for mt in mets:
+            try:
+                d = ig('GET', f"{m['id']}/insights", metric=mt).get('data', [])
+                if d:
+                    row['ins'][mt] = (d[0].get('values') or [{}])[0].get('value', d[0].get('total_value', {}).get('value'))
+            except Exception as e:
+                row['ins'][mt] = 'ERR ' + str(e)[:80]
+        try:
+            cs = ig('GET', f"{m['id']}/comments", fields='username', limit=50).get('data', [])
+            row['c_users'] = [c.get('username') for c in cs]
+        except Exception as e:
+            row['c_users'] = 'ERR ' + str(e)[:80]
+        out['media'].append(row)
+    end = int(time.time()); start = end - 30 * 86400 + 60
+    for mt, extra in [('views', {}), ('reach', {}), ('profile_views', {}), ('profile_links_taps', {}), ('website_clicks', {}),
+                      ('follows_and_unfollows', {}), ('accounts_engaged', {}),
+                      ('views', {'breakdown': 'follow_type'}), ('views', {'breakdown': 'media_product_type'}),
+                      ('profile_links_taps', {'breakdown': 'contact_button_type'})]:
+        key = mt + ('/' + extra['breakdown'] if extra else '')
+        try:
+            out['account'][key] = ig('GET', f'{uid}/insights', metric=mt, period='day', metric_type='total_value', since=start, until=end, **extra).get('data')
+        except Exception as e:
+            out['account'][key] = 'ERR ' + str(e)[:160]
+    json.dump(out, open('/tmp/ins.json', 'w'), ensure_ascii=False)
+    log('숫자 모음:', len(out['media']), '개 글')
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'run'
     if cmd == 'delete':   # python bot.py delete <인스타id|-> <스레드id|-> : 중복 글 지우기(대장 요청 때만)
@@ -377,6 +422,8 @@ if __name__ == '__main__':
                 log('스레드 삭제 실패:', e)
     elif cmd == 'check':
         check()
+    elif cmd == 'insights':
+        insights()
     elif cmd == 'bootstrap':   # 옮기기 전에 이미 답한 댓글을 다시 답하지 않게 '본 것'으로만 표시
         run_polls(quiet=True)
     else:
