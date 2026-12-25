@@ -192,8 +192,21 @@ def sync(msg=None):
     log('기록 올리기 실패(다음 실행에서 다시)')
 
 
+def wait_for_soon(queue, horizon=40):
+    """cron이 늦게 돌아 정시를 놓치지 않게: 40분 안에 올릴 글이 있고 지금 올릴 글은 없으면 그 시각까지 기다림."""
+    done = load('state/done.json', {})
+    todo = [datetime.fromisoformat(i['at']) for i in queue if i['key'] not in done and not i.get('paused')]
+    if not todo or any(t <= now() for t in todo):
+        return
+    gap = (min(todo) - now()).total_seconds()
+    if 0 < gap <= horizon * 60:
+        log(f'{int(gap)}초 뒤 예약 글이 있어 기다림')
+        time.sleep(gap + 5)
+
+
 def run_queue():
     queue = load('queue.json', [])
+    wait_for_soon(queue)
     for item in sorted(queue, key=lambda x: x['at']):
         key = item['key']
         if item.get('paused'):
