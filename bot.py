@@ -426,6 +426,84 @@ def insights():
     log('숫자 모음:', len(out['media']), '개 글')
 
 
+def fixlink():
+    """state/fixlink.json {old:[옛 영상 id], new:새 id, name:작품, apply:false}
+    옛 주소가 들어간 인스타 글(본문·우리 댓글)·스레드 글(본문·우리 답글)을 찾음.
+    apply=true면 그 글마다 새 주소 댓글/답글을 한 번만 닮(state/fixed.json에 기록). 본문은 API로 못 고침."""
+    cfg = load('state/fixlink.json', {})
+    olds, new, name = cfg.get('old') or [], cfg.get('new') or '', cfg.get('name') or ''
+    apply = bool(cfg.get('apply')) and bool(new)
+    fixed = load('state/fixed.json', {})
+    msg = f"📺 {name} 본편 주소가 바뀌었어요. 새 주소: https://youtu.be/{new}" if new else ''
+    hit = lambda t: any(o in (t or '') for o in olds)
+    found = {'ig': [], 'th': []}
+    uid = ig_uid()
+    items, url = [], None
+    r = ig('GET', f'{uid}/media', fields='id,caption,timestamp', limit=50)
+    while True:
+        items += r.get('data', [])
+        url = (r.get('paging') or {}).get('next')
+        if not url or len(items) > 400:
+            break
+        r = http('GET', url)
+    me = ig('GET', uid, fields='username').get('username')
+    for m in items:
+        why = 'caption' if hit(m.get('caption')) else ''
+        if not why:
+            try:
+                cs = ig('GET', f"{m['id']}/comments", fields='text,username', limit=50).get('data', [])
+                if any(c.get('username') == me and hit(c.get('text')) for c in cs):
+                    why = 'comment'
+            except Exception as e:
+                log('인스타 댓글 읽기 실패', m['id'], str(e)[:80])
+        if why:
+            found['ig'].append((m['id'], why))
+    tid, tname = th_me()
+    posts = []
+    r = th('GET', f'{tid}/threads', fields='id,text,timestamp', limit=100)
+    while True:
+        posts += r.get('data', [])
+        url = (r.get('paging') or {}).get('next')
+        if not url or len(posts) > 400:
+            break
+        r = http('GET', url)
+    for p in posts:
+        why = 'text' if hit(p.get('text')) else ''
+        if not why:
+            try:
+                cs = th('GET', f"{p['id']}/conversation", fields='text,username', limit=100).get('data', [])
+                if any(c.get('username') == tname and hit(c.get('text')) for c in cs):
+                    why = 'reply'
+            except Exception as e:
+                log('스레드 답글 읽기 실패', p['id'], str(e)[:80])
+        if why:
+            found['th'].append((p['id'], why))
+    log('옛 주소 들어간 글: 인스타', len(found['ig']), found['ig'])
+    log('옛 주소 들어간 글: 스레드', len(found['th']), found['th'])
+    if not apply:
+        log('apply=false 라 댓글 안 닮'); return
+    for pid, _ in found['ig']:
+        k = f'ig_{pid}_{new}'
+        if k in fixed:
+            continue
+        try:
+            ig('POST', f'{pid}/comments', message=msg); fixed[k] = now().isoformat(); log('인스타 댓글', pid)
+        except Exception as e:
+            log('인스타 댓글 실패', pid, str(e)[:120])
+        save('state/fixed.json', fixed); time.sleep(3)
+    for pid, _ in found['th']:
+        k = f'th_{pid}_{new}'
+        if k in fixed:
+            continue
+        try:
+            k2 = th('POST', f'{tid}/threads', media_type='TEXT', text=msg, reply_to_id=pid)
+            time.sleep(3)
+            th('POST', f'{tid}/threads_publish', creation_id=k2['id']); fixed[k] = now().isoformat(); log('스레드 답글', pid)
+        except Exception as e:
+            log('스레드 답글 실패', pid, str(e)[:120])
+        save('state/fixed.json', fixed); time.sleep(3)
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'run'
     if cmd == 'delete':   # python bot.py delete <인스타id|-> <스레드id|-> : 중복 글 지우기(대장 요청 때만)
@@ -444,6 +522,8 @@ if __name__ == '__main__':
         check()
     elif cmd == 'insights':
         insights()
+    elif cmd == 'fixlink':
+        fixlink()
     elif cmd == 'bootstrap':   # 옮기기 전에 이미 답한 댓글을 다시 답하지 않게 '본 것'으로만 표시
         run_polls(quiet=True)
     else:
