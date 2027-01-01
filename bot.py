@@ -225,6 +225,9 @@ def run_queue():
             save('state/done.json', done)
             sync(f'late {key}')
             continue
+        w = item.get('work') or key.split('_')[0]
+        if w in (load('config.json', {}).get('works') or {}):   # 링크 페이지 맨 위 = 지금 올리는 글의 이야기(1/1 지시서)
+            save('state/top.json', {'work': w, 'key': key, 'at': now().isoformat()})
         done[key] = {'posting': now().isoformat()}  # 먼저 '올리는 중'을 올려 다른 실행이 같은 글을 못 잡게
         save('state/done.json', done)
         sync(f'posting {key}')
