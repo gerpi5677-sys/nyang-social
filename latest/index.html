@@ -15,13 +15,16 @@ footer{text-align:center;padding:0 0 24px}footer a{color:#6b4c8a;font-size:14px}
 <main id="l"><p class="s">불러오는 중…</p></main>
 <footer><a href="https://www.youtube.com/@nyang_theater">냥이 극장 유튜브 채널</a></footer>
 <script>
+// 맨 위 규칙(1/1 지시서): 오늘(KST) 공개된 본편이 있으면 그 이야기, 없으면 마지막으로 올린 글의 이야기(state/top.json)
+function kst(t){return new Date(t+9*3600e3).toISOString().slice(0,10)}
+function relToday(W,now){var b=null,bt=-1;Object.keys(W).forEach(function(k){var w=W[k],t=Date.parse(w.from||'');if(w.url&&t&&t<=now&&kst(t)===kst(now)&&!/^en\d/.test(k)&&t>bt){b=k;bt=t}});return b}
 var host = location.hostname.split('.')[0], repo = location.pathname.split('/')[1];
 function yid(u){var m=/[?&]v=([\w-]{11})/.exec(u)||/shorts\/([\w-]{11})/.exec(u);return m?m[1]:''}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 var RAW='https://raw.githubusercontent.com/'+host+'/'+repo+'/main/';
 Promise.all([fetch(RAW+'config.json',{cache:'no-store'}).then(function(r){return r.json()}),
  fetch(RAW+'state/top.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}})]).then(function(a){
-  var c=a[0],top=(a[1]||{}).work;
+  var c=a[0],top=relToday(c.works||{},Date.now())||(a[1]||{}).work;
   if(top&&c.works&&c.works[top]){c.page=[{w:top,top:1}].concat((c.page||[]).filter(function(p){return p.w!==top}))}
   var L=document.getElementById('l');L.textContent='';var now=Date.now();
   (c.page||[]).forEach(function(p){

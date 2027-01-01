@@ -3,10 +3,13 @@
 <p>오늘의 이야기로 가는 중…</p><p><a href="../latest/">이야기 목록 보기</a></p>
 <script>
 // 늘 같은 주소: 링크 페이지 맨 위 이야기(state/top.json)가 공개됐으면 그 본편, 아니면 가장 최근 공개 본편으로 바로 이동
+// 오늘(KST) 공개된 본편이 있으면 그것이 먼저
+function kst(t){return new Date(t+9*3600e3).toISOString().slice(0,10)}
+function relToday(W,now){var b=null,bt=-1;Object.keys(W).forEach(function(k){var w=W[k],t=Date.parse(w.from||'');if(w.url&&t&&t<=now&&kst(t)===kst(now)&&!/^en\d/.test(k)&&t>bt){b=k;bt=t}});return b}
 var host=location.hostname.split('.')[0],repo=location.pathname.split('/')[1],RAW='https://raw.githubusercontent.com/'+host+'/'+repo+'/main/',CH='https://www.youtube.com/@nyang_theater';
 Promise.all([fetch(RAW+'config.json',{cache:'no-store'}).then(function(r){return r.json()}),
  fetch(RAW+'state/top.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}})]).then(function(a){
-  var c=a[0],top=(a[1]||{}).work,now=Date.now(),W=c.works||{};
+  var c=a[0],now=Date.now(),W=c.works||{},top=relToday(W,now)||(a[1]||{}).work;
   function ok(w){var t=Date.parse(w.from||'');return w.url&&(!t||t<=now)}
   if(top&&W[top]&&ok(W[top]))return location.replace(W[top].url);
   var best=null,bt=-1;Object.keys(W).forEach(function(k){var w=W[k],t=Date.parse(w.from||'')||0;if(ok(w)&&t>bt&&!/^en\d/.test(k)){best=w;bt=t}});
