@@ -18,7 +18,11 @@ footer{text-align:center;padding:0 0 24px}footer a{color:#6b4c8a;font-size:14px}
 var host = location.hostname.split('.')[0], repo = location.pathname.split('/')[1];
 function yid(u){var m=/[?&]v=([\w-]{11})/.exec(u)||/shorts\/([\w-]{11})/.exec(u);return m?m[1]:''}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-fetch('https://raw.githubusercontent.com/'+host+'/'+repo+'/main/config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){
+var RAW='https://raw.githubusercontent.com/'+host+'/'+repo+'/main/';
+Promise.all([fetch(RAW+'config.json',{cache:'no-store'}).then(function(r){return r.json()}),
+ fetch(RAW+'state/top.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}})]).then(function(a){
+  var c=a[0],top=(a[1]||{}).work;
+  if(top&&c.works&&c.works[top]){c.page=[{w:top,top:1}].concat((c.page||[]).filter(function(p){return p.w!==top}))}
   var L=document.getElementById('l');L.textContent='';var now=Date.now();
   (c.page||[]).forEach(function(p){
     var w=p.w?Object.assign({},c.works[p.w]||{}):p; var name=(w.name||'').replace(/'/g,'');
@@ -26,7 +30,7 @@ fetch('https://raw.githubusercontent.com/'+host+'/'+repo+'/main/config.json',{ca
     var b=el(ok?'a':'div','b');
     if(ok){b.href=w.url;var im=el('img');im.alt='';im.loading='lazy';im.src='https://i.ytimg.com/vi/'+yid(w.url)+'/hqdefault.jpg';b.appendChild(im)}
     else{b.appendChild(el('div','ph','🎁'))}
-    var d=el('div');d.appendChild(el('div','t',name));
+    var d=el('div');if(p.top)d.appendChild(el('div','u','🌙 오늘 밤 이야기'));d.appendChild(el('div','t',name));
     var dt=t?new Date(t):null;
     d.appendChild(el('div','u',ok?'전체 이야기 보기 ▶':(dt?(dt.getMonth()+1)+'월 '+dt.getDate()+'일 공개 예정':'공개 예정')));
     b.appendChild(d);L.appendChild(b);
